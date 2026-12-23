@@ -152,16 +152,18 @@ function sync(r){let ch=0;for(const[id,v]of Object.entries(r.saved||{})){const b
  if(r.rev&&r.rev!==S.rev)pc('/list').then(d=>{if(d.made>=(S.made||'')){merge(d,r.rev);persist();render()}}).catch(()=>{})}
 const KEY='daouhr_글관리',tok=()=>sessionStorage.getItem('do_pw')||'';
 const api=b=>fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...b,pw:tok()})}).then(r=>r.json());
+// 저장 서버가 4만 자씩 잘라 시트 칸에 넣는다. 조각이 「=」로 시작하면 시트가 수식으로 읽어 글이 깨지므로, 조각마다 맨 앞에 x를 붙인다
+const pack=s=>s.replace(/[\s\S]{1,39999}/g,'x$&'),unpack=s=>s[0]==='x'?s.replace(/x([\s\S]{1,39999})/g,'$1'):s;
 function persist(){if(!API){try{localStorage.setItem(KEY,JSON.stringify({edits:S.edits,added:S.added}));say('이 컴퓨터에 저장됨')}catch(e){say('저장 실패: 브라우저 저장 공간을 확인하세요',1)}return}
  dirty=true;say('저장 대기');clearTimeout(tm);tm=setTimeout(save,1200)}
 async function save(force){if(saving){tm=setTimeout(save,800);return}saving=true;dirty=false;say('저장 중');
- try{const r=await api({action:'save',html:JSON.stringify(S),baseVersion:ver,force:force===true});
+ try{const r=await api({action:'save',html:pack(JSON.stringify(S)),baseVersion:ver,force:force===true});
   if(r.ok){ver=r.version;say(dirty?'저장 대기':'저장됨 '+r.savedAt.slice(5,16))}
   else{dirty=true;if(r.conflict){saving=false;return confirm('다른 곳에서 먼저 저장했습니다.\n확인: 내 화면으로 덮어쓰기\n취소: 최신 내용 불러오기')?save(true):load()}
    if(r.error==='auth')ask();say('저장하지 못했습니다',1)}}
  catch(e){dirty=true;say('저장하지 못했습니다. 인터넷을 확인하세요',1)}saving=false}
 async function load(){say('불러오는 중');try{const r=await api({action:'load'});if(r.error==='auth')return ask(tok()?'비밀번호가 맞지 않습니다':'');if(r.error)throw r.error;
- $('login').hidden=true;if(r.html)S=JSON.parse(r.html);ver=r.version;dirty=false;say(r.savedAt?'저장됨 '+r.savedAt.slice(5,16):'목록 파일을 넣어 주세요');render();if(localStorage.getItem('do_pc'))watch()}catch(e){say('불러오지 못했습니다',1)}}
+ $('login').hidden=true;if(r.html)S=JSON.parse(unpack(r.html));ver=r.version;dirty=false;say(r.savedAt?'저장됨 '+r.savedAt.slice(5,16):'목록 파일을 넣어 주세요');render();if(localStorage.getItem('do_pc'))watch()}catch(e){say('불러오지 못했습니다',1)}}
 function ask(m){$('login').hidden=false;$('err').textContent=m||'';$('pw').focus()}
 $('go').onclick=()=>{sessionStorage.setItem('do_pw',$('pw').value);load()};$('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 $('load').onclick=()=>$('file').click();
