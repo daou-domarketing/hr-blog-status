@@ -128,7 +128,8 @@ function readD(){const x=all().find(i=>i.id===cur);
  const h=x.body.replace(/<p class="ph">\[📸 사진 (\d+) \| 캡션: ([^\]]*)\]<\/p>/g,(m,n,c)=>`<figure>${n==='01'&&x.img?`<img alt="썸네일" src="${x.img}">`:`<div>사진 ${n} 자리</div>`}${c}</figure>`)
   .replace(/<p>(https?:\/\/[^<\s]+)<\/p>/g,(m,u)=>`<p class="lk"><a target="_blank" rel="noopener" href="${u}">${u.includes('promotion')?'다우오피스HR 프로모션 카드':u.includes('blog.naver.com')?'이전 글 카드 · '+u.split('/').pop():u}</a></p>`);
  $('rh').innerHTML=`<b>${esc(x.stage)} · ${esc(when(x).a)}</b><button class="b" data-body>본문 복사</button>${canUp(x)?'<button class="b main" data-up>네이버에 임시저장</button>':''}<button class="b" data-close>닫기</button>`;
- $('rf').srcdoc=`<!DOCTYPE html><meta charset="utf-8"><style>${CSS}</style><main><h1>${esc(x.title)}</h1>${h}</main>`;$('rd').showModal();seat()}
+ // 닫힌 창 안에서 글을 바꾸면 두 번째 글부터 그려지지 않는다 → 창을 먼저 열고 새 틀에 넣는다
+ if(!$('rd').open)$('rd').showModal();seat();const f=$('rf').cloneNode();f.srcdoc=`<!DOCTYPE html><meta charset="utf-8"><style>${CSS}</style><main><h1>${esc(x.title)}</h1>${h}</main>`;$('rf').replaceWith(f)}
 for(const d of['rd','dlg'])$(d).addEventListener('close',()=>seat());
 function copyBody(t){const x=all().find(i=>i.id===cur),B=(s,y)=>new Blob([s],{type:y});const d=new DOMParser().parseFromString(x.body.replace(/<\/(p|tr|blockquote)>|<br>/g,'$&\n'),'text/html').body.textContent;
  navigator.clipboard.write([new ClipboardItem({'text/html':B(x.body,'text/html'),'text/plain':B(d,'text/plain')})]).then(()=>t.textContent='복사됨',()=>t.textContent='복사 실패');setTimeout(()=>t.textContent='본문 복사',1500)}
