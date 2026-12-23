@@ -40,6 +40,11 @@ dialog::backdrop{background:#1b203355}
 .ck{display:flex;gap:9px;padding:6px 0;align-items:flex-start}.ck input{margin:4px 0 0;accent-color:var(--main)}.ck input:checked+span{color:var(--sub);text-decoration:line-through}
 .in{width:100%;border:1px solid #c9cedd;border-radius:8px;padding:8px 11px;background:#fff}textarea.in{min-height:84px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.go{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}a{color:var(--main)}
+#rd{width:min(860px,100vw)}#rd[open]{display:flex;flex-direction:column}.rh{display:flex;gap:8px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}.rh b{flex:1;min-width:200px}
+#rd iframe{border:0;width:100%;flex:1}
+#job{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:4;display:flex;gap:14px;align-items:center;width:min(620px,calc(100vw - 28px));background:var(--ink);color:#fff;border-radius:12px;padding:13px 16px;box-shadow:0 8px 30px #1b203355}
+#job span{flex:1}#job small{display:block;color:#cfd3e2}#job button{color:var(--ink)}#job.stop{background:#8f1d1d}#job.done{background:var(--ok)}
+.top{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 #login{position:fixed;inset:0;background:#fff;display:grid;place-content:center;gap:10px;text-align:center;z-index:5}
 @media(max-width:760px){.wrap{padding:20px 14px 60px}.next{grid-template-columns:1fr}#q{width:100%;margin:4px 0 0}
 .r{grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:12px 6px}.r .w{grid-row:1}.r .w small{display:inline;margin-left:6px}.r .t{grid-column:1/-1;grid-row:2}.r .n{grid-column:1/-1}.r .s{grid-row:1;grid-column:2}.dr{padding:18px 16px 50px}}
@@ -52,6 +57,8 @@ dialog::backdrop{background:#1b203355}
 <h2>전체 목록</h2><div class="bar" id="bar"></div><div id="list"></div>
 </div>
 <dialog id="dlg"><div class="dr" id="dr"></div></dialog>
+<dialog id="rd"><div class="rh" id="rh"></div><iframe id="rf" sandbox="allow-popups" title="글 본문"></iframe></dialog>
+<div id="job" role="status" hidden></div>
 <div id="login" hidden><b>다우오피스HR 글 관리</b><input class="in" id="pw" type="password" placeholder="비밀번호" aria-label="비밀번호"><button class="b main" id="go">들어가기</button><span id="err" class="late"></span></div>
 <script>
 // API가 비어 있으면 이 컴퓨터 브라우저에만 저장한다. 웹에 올릴 때 Apps Script 주소를 넣는다.
@@ -89,6 +96,7 @@ function openD(id){cur=id;const x=all().find(i=>i.id===id);if(!x)return;const cp
  const mine=S.added.some(a=>a.id===id);
  $('dr').innerHTML=`<div class="x"><span>${esc(x.kind||'직접 추가')}${x.keyword?' · '+esc(x.keyword):''}</span><button class="b" data-close>닫기</button></div>
  ${mine?`<h3>제목</h3><input class="in" data-k="title" value="${esc(x.title)}">`:`<h2>${esc(x.title)}</h2>`}
+ <div class="top">${x.body?'<button class="b" data-read>글 보기</button>':''}${canUp(x)?'<button class="b main" data-up>네이버에 임시저장</button>':''}</div>
  <div class="steps">${ST.map((s,i)=>`<button data-st="${s}" aria-pressed="${i===x.n}" class="${i===x.n?'on':i<x.n?'past':''}">${s}</button>`).join('')}</div>
  ${x.n===0&&x.wait?`<h3>기다리는 것</h3>${esc(x.wait)}`:''}
  ${x.check?.length?`<h3>올리기 전에 확인할 것</h3>${x.check.map(c=>`<label class="ck"><input type="checkbox" data-ck="${esc(c)}" ${x.done[c]?'checked':''}><span>${esc(c)}</span></label>`).join('')}`:''}
@@ -101,9 +109,10 @@ function openD(id){cur=id;const x=all().find(i=>i.id===id);if(!x)return;const cp
  ${x.links?.length?`<h3>엮을 이전 글</h3>${x.links.map(l=>`<a target="_blank" rel="noopener" href="https://blog.naver.com/daouofficehr/${l}">${l}</a>`).join(' · ')}`:''}
  ${x.memo?`<h3>${x.n===0?'글감 재료':'작성 메모'}</h3>${esc(x.memo)}`:''}
  <div class="go">${x.sheet?(API?`<span>작업 시트: 회사 PC의 작업시트/${esc(x.sheet)}</span>`:`<a class="b" target="_blank" href="../작업시트/${encodeURIComponent(x.sheet)}">작업 시트 열기</a>`):''}${/^https:\/\//.test(x.url||'')?`<a class="b" target="_blank" rel="noopener" href="${esc(x.url)}">발행한 글 열기</a>`:''}${mine?'<button class="b" data-del>이 글감 지우기</button>':''}</div>`;
- if(!$('dlg').open)$('dlg').showModal()}
-document.onclick=e=>{const t=e.target.closest('button,[data-id]');if(e.target===$('dlg'))return $('dlg').close();if(!t)return;const d=t.dataset;
- if(d.id)openD(d.id);else if(d.f){filt=d.f;render()}else if('close'in d)$('dlg').close();
+ if(!$('dlg').open)$('dlg').showModal();seat()}
+document.onclick=e=>{const t=e.target.closest('button,[data-id]');if(e.target===$('dlg')||e.target===$('rd'))return e.target.close();if(!t)return;const d=t.dataset;
+ if(d.id)openD(d.id);else if(d.f){filt=d.f;render()}else if('close'in d)t.closest('dialog').close();else if('read'in d)readD();else if('up'in d)upload();else if('body'in d)copyBody(t);
+ else if('jobx'in d){$('job').hidden=true}else if('jobstop'in d){if(confirm('네이버에 쓰는 일을 멈출까요?'))pc('/stop',{}).catch(()=>{})}
  else if(d.st){const b=[...S.items,...S.added].find(i=>i.id===cur);const y=$('dlg').scrollTop;set(cur,{stage:d.st,base:b.stage});openD(cur);$('dlg').scrollTop=y}
  else if(d.cp!==undefined)navigator.clipboard.writeText(d.cp).then(()=>{t.textContent='복사됨';setTimeout(()=>t.textContent='복사',1200)},()=>{t.textContent='복사 실패'});
  else if('del'in d){if(confirm('이 글감을 지울까요?')){S.added=S.added.filter(a=>a.id!==cur);delete S.edits[cur];persist();$('dlg').close();render()}}};
@@ -112,7 +121,35 @@ $('dr').onchange=e=>{const d=e.target.dataset;if(d.ck)set(cur,{done:{...(S.edits
   if(d.k==='title'&&!v){e.target.value=v='제목 없는 글감'}set(cur,{[d.k]:v})}};
 $('add').onclick=()=>{const id='u'+Date.now();S.added.push({id,stage:'글감',title:'새 글감',week:''});filt='남은 글';persist();render();openD(id);const i=$('dr').querySelector('[data-k=title]');i.focus();i.select()};
 function say(t,bad){$('save').textContent=t;$('save').className=bad?'bad':''}
-function merge(d){S.items=d.items;S.made=d.made}
+function merge(d,rev){S.items=d.items;S.made=d.made;S.rev=rev||''}
+// ── 글 보기 ──
+const CSS='body{margin:0;background:#fff;color:#222;font:16px/1.8 NanumSquare,"나눔스퀘어","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:700px;margin:0 auto;padding:28px 22px 80px}h1{font-size:26px;line-height:1.4;margin:0 0 26px}p{margin:0}blockquote{margin:12px 0;border-left:5px solid #333;padding:4px 0 4px 16px;font-size:22px;line-height:1.5}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:9px 11px;border:1px solid #d5d8e0;text-align:left}figure{margin:10px 0;text-align:center;color:#646c80;font-size:14px}figure img{width:360px;max-width:100%;display:block;margin:0 auto 6px}figure div{background:#f4f5fa;padding:46px 12px;border-radius:8px;margin-bottom:6px}.lk{border:1px solid #d5d8e0;border-radius:8px;padding:14px 16px;font-size:14px}';
+function readD(){const x=all().find(i=>i.id===cur);
+ const h=x.body.replace(/<p class="ph">\[📸 사진 (\d+) \| 캡션: ([^\]]*)\]<\/p>/g,(m,n,c)=>`<figure>${n==='01'&&x.img?`<img alt="썸네일" src="${x.img}">`:`<div>사진 ${n} 자리</div>`}${c}</figure>`)
+  .replace(/<p>(https?:\/\/[^<\s]+)<\/p>/g,(m,u)=>`<p class="lk"><a target="_blank" rel="noopener" href="${u}">${u.includes('promotion')?'다우오피스HR 프로모션 카드':u.includes('blog.naver.com')?'이전 글 카드 · '+u.split('/').pop():u}</a></p>`);
+ $('rh').innerHTML=`<b>${esc(x.stage)} · ${esc(when(x).a)}</b><button class="b" data-body>본문 복사</button>${canUp(x)?'<button class="b main" data-up>네이버에 임시저장</button>':''}<button class="b" data-close>닫기</button>`;
+ $('rf').srcdoc=`<!DOCTYPE html><meta charset="utf-8"><style>${CSS}</style><main><h1>${esc(x.title)}</h1>${h}</main>`;$('rd').showModal();seat()}
+for(const d of['rd','dlg'])$(d).addEventListener('close',()=>seat());
+function copyBody(t){const x=all().find(i=>i.id===cur),B=(s,y)=>new Blob([s],{type:y});const d=new DOMParser().parseFromString(x.body.replace(/<\/(p|tr|blockquote)>|<br>/g,'$&\n'),'text/html').body.textContent;
+ navigator.clipboard.write([new ClipboardItem({'text/html':B(x.body,'text/html'),'text/plain':B(d,'text/plain')})]).then(()=>t.textContent='복사됨',()=>t.textContent='복사 실패');setTimeout(()=>t.textContent='본문 복사',1500)}
+// ── 네이버 임시저장: 회사 PC의 도우미(도구/업로드/도우미.py)에 맡긴다 ──
+const PC='http://127.0.0.1:8777',canUp=x=>!!API&&x.kind==='자가증식'&&!!x.file&&x.n>0&&x.n<4;let jt;
+const pc=(u,b)=>fetch(PC+u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{}).then(async r=>{const j=await r.json();if(!r.ok)throw Object.assign(Error(j.error||'도우미 오류'),{told:1});return j});
+function bar(st,a,b,btn){const j=$('job');j.className=st;j.hidden=false;j.innerHTML=`<span>${esc(a)}<small>${esc(b)}</small></span>${btn||'<button class="b" data-jobx>닫기</button>'}`;seat()}
+// 열린 서랍 밖은 눌리지 않으므로 맨 위 창 안으로 옮겨 둔다
+const seat=()=>([$('rd'),$('dlg')].find(d=>d.open)||document.body).append($('job'));
+async function upload(){const x=all().find(i=>i.id===cur),c=(x.check||[]).filter(k=>!x.done[k]);
+ if(c.length&&!confirm('아직 확인하지 않은 것이 있습니다.\n\n· '+c.join('\n· ')+'\n\n그래도 네이버에 임시저장할까요?'))return;
+ bar('','도우미에 연결하는 중입니다.',x.title);
+ try{await pc('/upload',{id:x.id});localStorage.setItem('do_pc','1');watch()}
+ catch(e){bar('stop',e.told?e.message:'이 PC에서 도우미를 찾지 못했습니다.',e.told?'':'회사 PC에서 「도우미 켜기」를 실행한 뒤 다시 눌러 주세요. 브라우저가 로컬 네트워크 연결을 물으면 허용해 주세요.');if(e.told)watch()}}
+async function watch(){clearTimeout(jt);let r;try{r=await pc('/state')}catch(e){if(!$('job').hidden)bar('stop','도우미와 연결이 끊겼습니다.','9227 창에서 어디까지 됐는지 확인해 주세요.');return}
+ sync(r);const j=r.job;if(j.state==='run'){bar('',j.msg,j.title,'<button class="b" data-jobstop>멈추기</button>');jt=setTimeout(watch,1500)}
+ else if(j.state==='stop'&&Date.now()/1000-j.at<600)bar('stop',j.msg,j.title);else if(j.state==='done'&&Date.now()/1000-j.at<600)bar('done',j.msg,j.title+' · 읽어 보고 발행해 주세요.')}
+// 도우미가 저장한 글은 단계를 「임시저장」으로 바꾸고, 목록이 새로워졌으면 가져온다
+function sync(r){let ch=0;for(const[id,v]of Object.entries(r.saved||{})){const b=S.items.find(i=>i.id===id),e=S.edits[id]||{};if(!b||e.up===v.at)continue;const n=ST.indexOf(all().find(i=>i.id===id)?.stage);S.edits[id]={...e,up:v.at,...(n<4?{stage:'임시저장',base:b.stage}:{})};ch=1}
+ if(ch){persist();render();if($('dlg').open&&cur)openD(cur)}
+ if(r.rev&&r.rev!==S.rev)pc('/list').then(d=>{if(d.made>=(S.made||'')){merge(d,r.rev);persist();render()}}).catch(()=>{})}
 const KEY='daouhr_글관리',tok=()=>sessionStorage.getItem('do_pw')||'';
 const api=b=>fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...b,pw:tok()})}).then(r=>r.json());
 function persist(){if(!API){try{localStorage.setItem(KEY,JSON.stringify({edits:S.edits,added:S.added}));say('이 컴퓨터에 저장됨')}catch(e){say('저장 실패: 브라우저 저장 공간을 확인하세요',1)}return}
@@ -124,7 +161,7 @@ async function save(force){if(saving){tm=setTimeout(save,800);return}saving=true
    if(r.error==='auth')ask();say('저장하지 못했습니다',1)}}
  catch(e){dirty=true;say('저장하지 못했습니다. 인터넷을 확인하세요',1)}saving=false}
 async function load(){say('불러오는 중');try{const r=await api({action:'load'});if(r.error==='auth')return ask(tok()?'비밀번호가 맞지 않습니다':'');if(r.error)throw r.error;
- $('login').hidden=true;if(r.html)S=JSON.parse(r.html);ver=r.version;dirty=false;say(r.savedAt?'저장됨 '+r.savedAt.slice(5,16):'목록 파일을 넣어 주세요');render()}catch(e){say('불러오지 못했습니다',1)}}
+ $('login').hidden=true;if(r.html)S=JSON.parse(r.html);ver=r.version;dirty=false;say(r.savedAt?'저장됨 '+r.savedAt.slice(5,16):'목록 파일을 넣어 주세요');render();if(localStorage.getItem('do_pc'))watch()}catch(e){say('불러오지 못했습니다',1)}}
 function ask(m){$('login').hidden=false;$('err').textContent=m||'';$('pw').focus()}
 $('go').onclick=()=>{sessionStorage.setItem('do_pw',$('pw').value);load()};$('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 $('load').onclick=()=>$('file').click();
