@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>다우오피스HR 글 관리</title>
+<style>
+:root{--ink:#1b2033;--sub:#646c80;--line:#e2e5ee;--soft:#f4f5fa;--main:#4557d6;--mainbg:#e9ecfd;--warn:#a34a00;--warnbg:#fff0dd;--ok:#12703f;--okbg:#e0f4e8}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:14px/1.55 "Pretendard","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:#fff;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:28px 24px 80px}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h1{font-size:24px;letter-spacing:-.02em;margin:0 auto 0 0}
+#save{color:var(--sub);font-size:13px}#save.bad{color:#c02626;font-weight:700}
+.b{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;white-space:nowrap}.b:hover{background:var(--soft)}
+.b.main{background:var(--main);border-color:var(--main);color:#fff}.b.main:hover{background:#3545b8}
+h2{font-size:16px;margin:30px 0 10px}
+.next{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;padding:15px 16px;display:flex;flex-direction:column;gap:5px}
+.card:hover{border-color:var(--main)}.card:first-child{background:var(--mainbg);border-color:var(--mainbg)}
+.card .w{font-weight:700;color:var(--main);font-size:13px}.card .t{font-weight:700;font-size:15px;line-height:1.45}.card .d{color:var(--sub);font-size:13px;margin-top:auto}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.f{border:0;background:var(--soft);border-radius:8px;padding:6px 12px}.f b{margin-left:4px;font-weight:600;color:var(--sub)}
+.f.on{background:var(--ink);color:#fff}.f.on b{color:#cfd3e2}
+#q{margin-left:auto;border:1px solid var(--line);border-radius:8px;padding:6px 12px;width:200px}
+.mon{font-weight:700;padding:20px 12px 6px;border-bottom:1px solid var(--line)}.mon small{font-weight:400;color:var(--sub);margin-left:6px}
+.r{display:grid;grid-template-columns:96px minmax(0,1fr) 210px 88px;gap:14px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 12px}
+.r:hover{background:var(--soft)}.r .w small,.r .n small{display:block;color:var(--sub);font-size:12.5px}.r .w{font-variant-numeric:tabular-nums}
+.r .t{font-weight:600}.r .n{font-size:13px;color:var(--sub)}
+.s{display:inline-block;border-radius:6px;padding:2px 9px;font-size:12.5px;font-weight:600;text-align:center;background:var(--soft);color:var(--sub);white-space:nowrap}
+.s1,.s2,.s3{background:var(--mainbg);color:var(--main)}.s4{background:var(--warnbg);color:var(--warn)}.s5{background:var(--okbg);color:var(--ok)}
+.late{color:#c02626;font-weight:700}.empty{padding:26px 12px;color:var(--sub)}
+dialog{color:var(--ink);border:0;padding:0;margin:0 0 0 auto;height:100dvh;max-height:none;width:min(560px,100vw);max-width:none;box-shadow:-8px 0 40px #1b203330}
+dialog::backdrop{background:#1b203355}
+.dr{padding:22px 26px 50px}.dr .x{display:flex;justify-content:space-between;align-items:center;color:var(--sub)}
+.dr h2{font-size:20px;line-height:1.4;margin:10px 0 14px}.dr h3{font-size:13px;color:var(--sub);margin:22px 0 6px}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.steps button{border:0;border-radius:6px;background:var(--soft);color:var(--sub);padding:8px 2px;font-size:12.5px}
+.steps .past{background:var(--mainbg);color:var(--main)}.steps .on{background:var(--main);color:#fff;font-weight:700}
+.cp{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}.cp span{flex:1}.cp button{padding:2px 9px;font-size:12.5px}
+.ck{display:flex;gap:9px;padding:6px 0;align-items:flex-start}.ck input{margin:4px 0 0;accent-color:var(--main)}.ck input:checked+span{color:var(--sub);text-decoration:line-through}
+.in{width:100%;border:1px solid #c9cedd;border-radius:8px;padding:8px 11px;background:#fff}textarea.in{min-height:84px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.go{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}a{color:var(--main)}
+#login{position:fixed;inset:0;background:#fff;display:grid;place-content:center;gap:10px;text-align:center;z-index:5}
+@media(max-width:760px){.wrap{padding:20px 14px 60px}.next{grid-template-columns:1fr}#q{width:100%;margin:4px 0 0}
+.r{grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:12px 6px}.r .w{grid-row:1}.r .w small{display:inline;margin-left:6px}.r .t{grid-column:1/-1;grid-row:2}.r .n{grid-column:1/-1}.r .s{grid-row:1;grid-column:2}.dr{padding:18px 16px 50px}}
+</style></head><body>
+<div class="wrap">
+<header><h1>다우오피스HR 글 관리</h1><span id="save"></span>
+<button class="b" id="load" hidden>목록 파일 넣기</button><input type="file" id="file" accept=".js,.json" hidden>
+<button class="b main" id="add">글감 추가</button></header>
+<h2>먼저 올릴 글</h2><div class="next" id="next"></div>
+<h2>전체 목록</h2><div class="bar" id="bar"></div><div id="list"></div>
+</div>
+<dialog id="dlg"><div class="dr" id="dr"></div></dialog>
+<div id="login" hidden><b>다우오피스HR 글 관리</b><input class="in" id="pw" type="password" placeholder="비밀번호" aria-label="비밀번호"><button class="b main" id="go">들어가기</button><span id="err" class="late"></span></div>
+<script>
+// API가 비어 있으면 이 컴퓨터 브라우저에만 저장한다. 웹에 올릴 때 Apps Script 주소를 넣는다.
+// 글 내용은 이 파일에 없다(목록.js 또는 구글 시트에서 온다).
+const API='https://script.google.com/macros/s/AKfycbwdXQ8VFMLBA6HVDi-G_HpXKM4rKQ3T0_pv8m7Stmtuaz_mlDKSHpZbU6VM7VclS9QnDw/exec';
+const ST=['글감','원고','재검사','썸네일','임시저장','발행'];
+const TODO=['원고 쓰기','올리는 주에 다시 검사','썸네일 만들기','네이버에 임시저장','읽어 보고 발행','끝'];
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={items:[],edits:{},added:[],made:''},ver=0,dirty=false,saving=false,tm,filt='남은 글',cur=null;
+const now=new Date();now.setHours(0,0,0,0);
+const day=s=>new Date(s+'T00:00:00'),left=w=>Math.round((day(w)-now)/864e5);
+const all=()=>[...S.items,...S.added].map(b=>{const e=S.edits[b.id]||{};let stage=e.stage||b.stage;
+ // 화면에서 단계를 고친 뒤 저장소 쪽 단계가 더 나아갔으면 앞선 쪽을 쓴다
+ if(e.stage&&e.base!==b.stage&&ST.indexOf(b.stage)>ST.indexOf(stage))stage=b.stage;
+ return{...b,...e,done:e.done||{},stage,n:ST.indexOf(stage)}}).filter(x=>!x.gone);
+const set=(id,o)=>{S.edits[id]={...S.edits[id],...o};persist();render()};
+function when(x){if(!x.week)return{a:x.when||'빈 주',b:x.n===5?'':x.when?'':'아무 때나'};const d=day(x.week),l=left(x.week);
+ return{a:`${d.getMonth()+1}/${d.getDate()} 주`,b:x.n===5?'':l>0?l+'일 뒤':l>-7?'이번 주':'지남',late:x.n<5&&l<=-7}}
+const open_=x=>(x.check||[]).filter((c,i)=>!x.done[c]).length;
+function todo(x){if(x.n===0&&x.wait)return'기다림: '+x.wait;const c=x.n>0&&x.n<5?open_(x):0;return TODO[x.n]+(c?` · 확인할 것 ${c}`:'')}
+const F={'남은 글':x=>x.n<5,'지금 쓸 수 있음':x=>x.n===0&&!x.wait,...Object.fromEntries(ST.map(s=>[s,x=>x.stage===s])),'전체':()=>1};
+function render(){const L=all().sort((a,b)=>(a.week||'9').localeCompare(b.week||'9')||(b.when?1:0)-(a.when?1:0));
+ const up=L.filter(x=>x.week&&x.n<5).slice(0,3);
+ $('next').innerHTML=up.map(x=>{const w=when(x);return`<button class="card" data-id="${esc(x.id)}"><span class="w ${w.late?'late':''}">${w.a} · ${w.b}</span><span class="t">${esc(x.title)}</span><span class="d">${esc(todo(x))}</span></button>`}).join('')||'<div class="empty">날짜가 잡힌 글이 없습니다.</div>';
+ const q=$('q')?.value||'';
+ $('bar').innerHTML=Object.keys(F).map(k=>`<button class="f ${k===filt?'on':''}" aria-pressed="${k===filt}" data-f="${k}">${k}<b>${L.filter(F[k]).length}</b></button>`).join('')+`<input id="q" placeholder="제목·키워드 찾기" aria-label="제목·키워드 찾기" value="${esc(q)}">`;
+ $('q').oninput=rows;rows()}
+function rows(){const q=$('q').value.trim().toLowerCase();let m='',h='';
+ const L=all().filter(F[filt]).filter(x=>!q||[x.title,x.keyword,x.memo].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.week||'9').localeCompare(b.week||'9')||(b.when?1:0)-(a.when?1:0));
+ for(const x of L){const g=x.week?x.week.slice(0,4)+'년 '+(+x.week.slice(5,7))+'월':'날짜 없음';
+  if(g!==m){m=g;h+=`<div class="mon">${g}${x.week?'':'<small>빈 주에 넣습니다</small>'}</div>`}
+  const w=when(x);h+=`<button class="r" data-id="${esc(x.id)}"><span class="w ${w.late?'late':''}">${esc(w.a)}<small>${w.b}</small></span><span class="t">${esc(x.title)}</span><span class="n">${esc(todo(x))}</span><span class="s s${x.n}">${x.stage}</span></button>`}
+ $('list').innerHTML=h||'<div class="empty">조건에 맞는 글이 없습니다.</div>'}
+function openD(id){cur=id;const x=all().find(i=>i.id===id);if(!x)return;const cp=t=>`<div class="cp"><span>${esc(t)}</span><button class="b" data-cp="${esc(t.replace(/ \((양자택일|이유|숫자|콜론|실수|열린).*\)$/,''))}">복사</button></div>`;
+ const mine=S.added.some(a=>a.id===id);
+ $('dr').innerHTML=`<div class="x"><span>${esc(x.kind||'직접 추가')}${x.keyword?' · '+esc(x.keyword):''}</span><button class="b" data-close>닫기</button></div>
+ ${mine?`<h3>제목</h3><input class="in" data-k="title" value="${esc(x.title)}">`:`<h2>${esc(x.title)}</h2>`}
+ <div class="steps">${ST.map((s,i)=>`<button data-st="${s}" aria-pressed="${i===x.n}" class="${i===x.n?'on':i<x.n?'past':''}">${s}</button>`).join('')}</div>
+ ${x.n===0&&x.wait?`<h3>기다리는 것</h3>${esc(x.wait)}`:''}
+ ${x.check?.length?`<h3>올리기 전에 확인할 것</h3>${x.check.map(c=>`<label class="ck"><input type="checkbox" data-ck="${esc(c)}" ${x.done[c]?'checked':''}><span>${esc(c)}</span></label>`).join('')}`:''}
+ <div class="two"><div><h3>올릴 주(월요일)</h3><input class="in" type="date" data-k="week" value="${esc(x.week)}"></div><div><h3>마감·시기</h3><div style="padding:8px 0">${esc(x.due||x.when||'없음')}</div></div></div>
+ <h3>발행한 글 주소</h3><input class="in" data-k="url" placeholder="https://blog.naver.com/daouofficehr/…" value="${esc(x.url)}">
+ <h3>내 메모</h3><textarea class="in" data-k="note">${esc(x.note)}</textarea>
+ ${mine?'':`<h3>제목 후보</h3>${[x.title,...(x.alts||[])].map(cp).join('')}`}
+ ${x.thumb?`<h3>썸네일 문구</h3>${x.thumb.split('|').map(t=>cp(t.trim())).join('')}`:''}
+ ${x.search?.length?`<h3>다시 검색할 말</h3>${x.search.map(cp).join('')}`:''}
+ ${x.links?.length?`<h3>엮을 이전 글</h3>${x.links.map(l=>`<a target="_blank" rel="noopener" href="https://blog.naver.com/daouofficehr/${l}">${l}</a>`).join(' · ')}`:''}
+ ${x.memo?`<h3>${x.n===0?'글감 재료':'작성 메모'}</h3>${esc(x.memo)}`:''}
+ <div class="go">${x.sheet?(API?`<span>작업 시트: 회사 PC의 작업시트/${esc(x.sheet)}</span>`:`<a class="b" target="_blank" href="../작업시트/${encodeURIComponent(x.sheet)}">작업 시트 열기</a>`):''}${/^https:\/\//.test(x.url||'')?`<a class="b" target="_blank" rel="noopener" href="${esc(x.url)}">발행한 글 열기</a>`:''}${mine?'<button class="b" data-del>이 글감 지우기</button>':''}</div>`;
+ if(!$('dlg').open)$('dlg').showModal()}
+document.onclick=e=>{const t=e.target.closest('button,[data-id]');if(e.target===$('dlg'))return $('dlg').close();if(!t)return;const d=t.dataset;
+ if(d.id)openD(d.id);else if(d.f){filt=d.f;render()}else if('close'in d)$('dlg').close();
+ else if(d.st){const b=[...S.items,...S.added].find(i=>i.id===cur);const y=$('dlg').scrollTop;set(cur,{stage:d.st,base:b.stage});openD(cur);$('dlg').scrollTop=y}
+ else if(d.cp!==undefined)navigator.clipboard.writeText(d.cp).then(()=>{t.textContent='복사됨';setTimeout(()=>t.textContent='복사',1200)},()=>{t.textContent='복사 실패'});
+ else if('del'in d){if(confirm('이 글감을 지울까요?')){S.added=S.added.filter(a=>a.id!==cur);delete S.edits[cur];persist();$('dlg').close();render()}}};
+$('dr').onchange=e=>{const d=e.target.dataset;if(d.ck)set(cur,{done:{...(S.edits[cur]?.done),[d.ck]:e.target.checked}});
+ else if(d.k){let v=e.target.value.trim();if(d.k==='week'&&v){const t=day(v);t.setDate(t.getDate()-(t.getDay()+6)%7);v=[t.getFullYear(),t.getMonth()+1,t.getDate()].map(n=>String(n).padStart(2,'0')).join('-');e.target.value=v}
+  if(d.k==='title'&&!v){e.target.value=v='제목 없는 글감'}set(cur,{[d.k]:v})}};
+$('add').onclick=()=>{const id='u'+Date.now();S.added.push({id,stage:'글감',title:'새 글감',week:''});filt='남은 글';persist();render();openD(id);const i=$('dr').querySelector('[data-k=title]');i.focus();i.select()};
+function say(t,bad){$('save').textContent=t;$('save').className=bad?'bad':''}
+function merge(d){S.items=d.items;S.made=d.made}
+const KEY='daouhr_글관리',tok=()=>sessionStorage.getItem('do_pw')||'';
+const api=b=>fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...b,pw:tok()})}).then(r=>r.json());
+function persist(){if(!API){try{localStorage.setItem(KEY,JSON.stringify({edits:S.edits,added:S.added}));say('이 컴퓨터에 저장됨')}catch(e){say('저장 실패: 브라우저 저장 공간을 확인하세요',1)}return}
+ dirty=true;say('저장 대기');clearTimeout(tm);tm=setTimeout(save,1200)}
+async function save(force){if(saving){tm=setTimeout(save,800);return}saving=true;dirty=false;say('저장 중');
+ try{const r=await api({action:'save',html:JSON.stringify(S),baseVersion:ver,force:force===true});
+  if(r.ok){ver=r.version;say(dirty?'저장 대기':'저장됨 '+r.savedAt.slice(5,16))}
+  else{dirty=true;if(r.conflict){saving=false;return confirm('다른 곳에서 먼저 저장했습니다.\n확인: 내 화면으로 덮어쓰기\n취소: 최신 내용 불러오기')?save(true):load()}
+   if(r.error==='auth')ask();say('저장하지 못했습니다',1)}}
+ catch(e){dirty=true;say('저장하지 못했습니다. 인터넷을 확인하세요',1)}saving=false}
+async function load(){say('불러오는 중');try{const r=await api({action:'load'});if(r.error==='auth')return ask(tok()?'비밀번호가 맞지 않습니다':'');if(r.error)throw r.error;
+ $('login').hidden=true;if(r.html)S=JSON.parse(r.html);ver=r.version;dirty=false;say(r.savedAt?'저장됨 '+r.savedAt.slice(5,16):'목록 파일을 넣어 주세요');render()}catch(e){say('불러오지 못했습니다',1)}}
+function ask(m){$('login').hidden=false;$('err').textContent=m||'';$('pw').focus()}
+$('go').onclick=()=>{sessionStorage.setItem('do_pw',$('pw').value);load()};$('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const t=await e.target.files[0].text();const d=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));if(!Array.isArray(d.items))throw 0;merge(d);persist();render()}catch(x){say('목록 파일이 아닙니다',1)}e.target.value=''};
+addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
+if(API){$('load').hidden=false;tok()?load():ask()}
+else{try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+ if(window.LIST){merge(window.LIST);say('목록 '+S.made.slice(5).replace('-','/')+' 기준')}else say('목록.js가 없습니다. 도구/관리창.py를 먼저 실행하세요',1);render()}
+</script></body></html>
