@@ -134,13 +134,14 @@ for(const d of['rd','dlg'])$(d).addEventListener('close',()=>seat());
 function copyBody(t){const x={...all().find(i=>i.id===cur)},B=(s,y)=>new Blob([s],{type:y});x.body=x.body.replace(/ class="new"/g,'');const d=new DOMParser().parseFromString(x.body.replace(/<\/(p|tr|blockquote)>|<br>/g,'$&\n'),'text/html').body.textContent;
  navigator.clipboard.write([new ClipboardItem({'text/html':B(x.body,'text/html'),'text/plain':B(d,'text/plain')})]).then(()=>t.textContent='복사됨',()=>t.textContent='복사 실패');setTimeout(()=>t.textContent='본문 복사',1500)}
 // ── 네이버 임시저장: 회사 PC의 도우미(도구/업로드/도우미.py)에 맡긴다 ──
-const PC='http://127.0.0.1:8777',canUp=x=>!!API&&x.kind==='자가증식'&&!!x.file&&x.n>0&&x.n<4;let jt;
+const PC='http://127.0.0.1:8777',fix=x=>x.kind==='발행 글 수정',canUp=x=>!!API&&(x.kind==='자가증식'&&!!x.file||fix(x)&&!!x.sheet)&&x.n>0&&x.n<4;let jt;
 const pc=(u,b)=>fetch(PC+u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{}).then(async r=>{const j=await r.json();if(!r.ok)throw Object.assign(Error(j.error||'도우미 오류'),{told:1});return j});
 function bar(st,a,b,btn){const j=$('job');j.className=st;j.hidden=false;j.innerHTML=`<span>${esc(a)}<small>${esc(b)}</small></span>${btn||'<button class="b" data-jobx>닫기</button>'}`;seat()}
 // 열린 서랍 밖은 눌리지 않으므로 맨 위 창 안으로 옮겨 둔다
 const seat=()=>([$('rd'),$('dlg')].find(d=>d.open)||document.body).append($('job'));
 async function upload(){const x=all().find(i=>i.id===cur),c=(x.check||[]).filter(k=>!x.done[k]);
  if(c.length&&!confirm('아직 확인하지 않은 것이 있습니다.\n\n· '+c.join('\n· ')+'\n\n그래도 네이버에 임시저장할까요?'))return;
+ if(fix(x)&&!confirm('네이버 임시저장함에 새 글로 저장합니다.\n이미 발행한 글은 바뀌지 않습니다.\n\n임시저장할까요?'))return;
  bar('','도우미에 연결하는 중입니다.',x.title);
  try{await pc('/upload',{id:x.id});localStorage.setItem('do_pc','1');watch()}
  catch(e){bar('stop',e.told?e.message:'이 PC에서 도우미를 찾지 못했습니다.',e.told?'':'회사 PC에서 「도우미 켜기」를 실행한 뒤 다시 눌러 주세요. 브라우저가 로컬 네트워크 연결을 물으면 허용해 주세요.');if(e.told)watch()}}
